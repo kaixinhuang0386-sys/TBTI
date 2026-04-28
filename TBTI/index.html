@@ -1,0 +1,1683 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TBTI - The Boys Type Indicator</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #050507;
+      --panel: rgba(13, 16, 23, 0.9);
+      --panel-strong: rgba(20, 25, 35, 0.96);
+      --text: #f4f6fb;
+      --muted: #a8b0c3;
+      --red: #d61f32;
+      --red-dark: #6f0d17;
+      --blue: #20a4ff;
+      --blue-soft: rgba(32, 164, 255, 0.18);
+      --line: rgba(255, 255, 255, 0.13);
+      --gold: #e6c15a;
+      --green: #6ee7b7;
+      --shadow: 0 24px 80px rgba(0, 0, 0, 0.55);
+      --radius: 8px;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background:
+        linear-gradient(rgba(5, 5, 7, 0.82), rgba(5, 5, 7, 0.94)),
+        radial-gradient(circle at 18% 18%, rgba(214, 31, 50, 0.22), transparent 32%),
+        radial-gradient(circle at 80% 10%, rgba(32, 164, 255, 0.18), transparent 30%),
+        linear-gradient(135deg, #06070b 0%, #10070a 50%, #03070d 100%);
+      color: var(--text);
+      overflow-x: hidden;
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      background:
+        repeating-linear-gradient(
+          to bottom,
+          rgba(255, 255, 255, 0.025) 0,
+          rgba(255, 255, 255, 0.025) 1px,
+          transparent 1px,
+          transparent 4px
+        );
+      mix-blend-mode: screen;
+      opacity: 0.38;
+      z-index: 4;
+    }
+
+    button {
+      font: inherit;
+    }
+
+    .app-shell {
+      position: relative;
+      min-height: 100vh;
+      isolation: isolate;
+    }
+
+    .app-shell::before {
+      content: "VOUGHT PSYCHOMETRIC SYSTEM // LEAKED FILE";
+      position: fixed;
+      top: 88px;
+      left: -180px;
+      color: rgba(255, 255, 255, 0.035);
+      font-size: 64px;
+      font-weight: 900;
+      letter-spacing: 10px;
+      transform: rotate(-8deg);
+      white-space: nowrap;
+      pointer-events: none;
+      z-index: -1;
+    }
+
+    .topbar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 10;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 18px clamp(18px, 4vw, 48px);
+      background: linear-gradient(to bottom, rgba(5, 5, 7, 0.86), rgba(5, 5, 7, 0));
+      pointer-events: none;
+    }
+
+    .brand-chip,
+    .lang-toggle {
+      pointer-events: auto;
+    }
+
+    .brand-chip {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 1.8px;
+      text-transform: uppercase;
+    }
+
+    .brand-mark {
+      width: 34px;
+      height: 34px;
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      display: grid;
+      place-items: center;
+      color: var(--blue);
+      background: rgba(255, 255, 255, 0.05);
+      box-shadow: inset 0 0 18px rgba(32, 164, 255, 0.12);
+    }
+
+    .lang-toggle {
+      display: flex;
+      padding: 4px;
+      border: 1px solid var(--line);
+      background: rgba(5, 8, 14, 0.76);
+      backdrop-filter: blur(16px);
+    }
+
+    .lang-toggle button {
+      min-width: 58px;
+      border: 0;
+      padding: 8px 12px;
+      color: var(--muted);
+      background: transparent;
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 800;
+      transition: 180ms ease;
+    }
+
+    .lang-toggle button.active {
+      color: #061016;
+      background: var(--blue);
+      box-shadow: 0 0 24px rgba(32, 164, 255, 0.32);
+    }
+
+    .view {
+      display: none;
+      min-height: 100vh;
+      padding: 96px clamp(18px, 4vw, 48px) 42px;
+      animation: fadeUp 420ms ease both;
+    }
+
+    .view.active {
+      display: grid;
+    }
+
+    .home {
+      align-items: center;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .home::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background:
+        linear-gradient(90deg, rgba(5, 5, 7, 0.88), rgba(5, 5, 7, 0.68) 45%, rgba(5, 5, 7, 0.9)),
+        url("assets/tbti-hero.png") center / cover no-repeat;
+      opacity: 0.34;
+      pointer-events: none;
+    }
+
+    .hero-grid {
+      position: relative;
+      width: min(1120px, 100%);
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 1.05fr 0.95fr;
+      gap: clamp(28px, 6vw, 72px);
+      align-items: center;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      color: var(--green);
+      border: 1px solid rgba(110, 231, 183, 0.3);
+      background: rgba(110, 231, 183, 0.07);
+      padding: 8px 11px;
+      font-size: 12px;
+      font-weight: 900;
+      letter-spacing: 1.6px;
+      text-transform: uppercase;
+    }
+
+    .pulse-dot {
+      width: 8px;
+      height: 8px;
+      background: var(--green);
+      box-shadow: 0 0 18px var(--green);
+      animation: pulse 1.7s infinite;
+    }
+
+    h1 {
+      margin: 22px 0 0;
+      font-size: clamp(82px, 14vw, 178px);
+      line-height: 0.82;
+      letter-spacing: 0;
+      font-weight: 950;
+      text-transform: uppercase;
+      text-shadow: 4px 0 rgba(214, 31, 50, 0.8), -3px 0 rgba(32, 164, 255, 0.55), 0 18px 58px rgba(0, 0, 0, 0.8);
+    }
+
+    .subtitle {
+      margin: 18px 0 0;
+      color: var(--blue);
+      font-size: clamp(22px, 3vw, 38px);
+      font-weight: 900;
+      letter-spacing: 0;
+    }
+
+    .description {
+      width: min(640px, 100%);
+      margin: 20px 0 0;
+      color: #d8deea;
+      font-size: clamp(17px, 2vw, 21px);
+      line-height: 1.55;
+    }
+
+    .playful {
+      color: var(--muted);
+      margin: 18px 0 0;
+      max-width: 620px;
+      line-height: 1.6;
+    }
+
+    .hero-actions {
+      margin-top: 48px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 18px;
+    }
+
+    .primary-btn,
+    .ghost-btn,
+    .choice-btn {
+      border-radius: var(--radius);
+    }
+
+    .primary-btn {
+      position: relative;
+      border: 1px solid rgba(255, 255, 255, 0.26);
+      color: white;
+      background: linear-gradient(135deg, var(--red), #94111d 48%, #101925);
+      padding: 15px 24px;
+      min-width: 172px;
+      cursor: pointer;
+      font-weight: 950;
+      text-transform: uppercase;
+      letter-spacing: 1.1px;
+      box-shadow: 0 16px 46px rgba(214, 31, 50, 0.28);
+      overflow: hidden;
+      transition: transform 180ms ease, box-shadow 180ms ease, filter 180ms ease;
+    }
+
+    .primary-btn::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.22), transparent);
+      transform: translateX(-120%);
+      transition: transform 520ms ease;
+    }
+
+    .primary-btn:hover {
+      transform: translateY(-2px);
+      filter: saturate(1.15);
+      box-shadow: 0 20px 60px rgba(214, 31, 50, 0.36);
+    }
+
+    .primary-btn:hover::after {
+      transform: translateX(120%);
+    }
+
+    .microcopy {
+      color: var(--muted);
+      font-size: 13px;
+      letter-spacing: 0.4px;
+    }
+
+    .portal-card {
+      position: relative;
+      border: 1px solid var(--line);
+      background: linear-gradient(180deg, rgba(20, 26, 38, 0.88), rgba(7, 9, 14, 0.92));
+      box-shadow: var(--shadow);
+      padding: clamp(22px, 4vw, 34px);
+      min-height: 460px;
+      overflow: hidden;
+    }
+
+    .portal-card::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background:
+        linear-gradient(90deg, rgba(32, 164, 255, 0.06), transparent 24%, transparent 76%, rgba(214, 31, 50, 0.08)),
+        repeating-linear-gradient(135deg, transparent 0 12px, rgba(255, 255, 255, 0.025) 12px 13px);
+      pointer-events: none;
+    }
+
+    .file-top {
+      position: relative;
+      display: flex;
+      justify-content: space-between;
+      gap: 18px;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 850;
+      text-transform: uppercase;
+      letter-spacing: 1.3px;
+    }
+
+    .stamp {
+      color: var(--red);
+      border: 2px solid rgba(214, 31, 50, 0.78);
+      padding: 8px 10px;
+      transform: rotate(4deg);
+      font-weight: 950;
+    }
+
+    .hero-cast {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 1;
+      margin: 32px auto 24px;
+      border: 1px solid rgba(32, 164, 255, 0.34);
+      object-fit: cover;
+      display: block;
+      filter: saturate(1.06) contrast(1.04);
+      box-shadow: 0 22px 60px rgba(0, 0, 0, 0.48), 0 0 42px rgba(32, 164, 255, 0.13);
+    }
+
+    .cast-frame {
+      position: relative;
+      overflow: hidden;
+    }
+
+    .cast-frame::before {
+      content: "";
+      position: absolute;
+      inset: 32px 0 24px;
+      z-index: 1;
+      pointer-events: none;
+      border: 1px solid rgba(214, 31, 50, 0.28);
+      box-shadow: inset 0 0 46px rgba(0, 0, 0, 0.45);
+    }
+
+    .cast-frame::after {
+      content: "";
+      position: absolute;
+      left: 12px;
+      right: 12px;
+      bottom: 38px;
+      z-index: 2;
+      height: 34px;
+      background: linear-gradient(90deg, rgba(214, 31, 50, 0.78), rgba(32, 164, 255, 0.42));
+      mix-blend-mode: screen;
+      opacity: 0.22;
+    }
+
+    .file-note {
+      position: relative;
+      color: #dce3f0;
+      line-height: 1.65;
+      font-size: 15px;
+      border-top: 1px solid var(--line);
+      padding-top: 22px;
+    }
+
+    .quiz,
+    .result {
+      align-items: center;
+    }
+
+    .quiz-wrap,
+    .result-wrap {
+      width: min(920px, 100%);
+      margin: 0 auto;
+    }
+
+    .progress-shell {
+      display: grid;
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+
+    .quiz-meta {
+      display: flex;
+      justify-content: space-between;
+      gap: 16px;
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 850;
+      letter-spacing: 0.7px;
+      text-transform: uppercase;
+    }
+
+    .progress-track {
+      height: 10px;
+      border: 1px solid var(--line);
+      background: rgba(255, 255, 255, 0.055);
+      overflow: hidden;
+    }
+
+    .progress-bar {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--red), var(--blue));
+      box-shadow: 0 0 26px rgba(32, 164, 255, 0.45);
+      transition: width 360ms ease;
+    }
+
+    .question-card,
+    .dossier {
+      border: 1px solid var(--line);
+      background: var(--panel);
+      box-shadow: var(--shadow);
+      padding: clamp(20px, 4vw, 34px);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .question-card::before,
+    .dossier::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(135deg, rgba(214, 31, 50, 0.1), transparent 32%, rgba(32, 164, 255, 0.07));
+      pointer-events: none;
+    }
+
+    .question-card.switching {
+      animation: cardSwitch 280ms ease both;
+    }
+
+    .section-label {
+      position: relative;
+      color: var(--red);
+      font-size: 12px;
+      font-weight: 950;
+      letter-spacing: 1.6px;
+      text-transform: uppercase;
+      margin-bottom: 14px;
+    }
+
+    .question-title {
+      position: relative;
+      margin: 0;
+      font-size: clamp(23px, 4vw, 34px);
+      line-height: 1.2;
+      letter-spacing: 0;
+    }
+
+    .options {
+      position: relative;
+      display: grid;
+      gap: 12px;
+      margin-top: 28px;
+    }
+
+    .choice-btn {
+      width: 100%;
+      display: grid;
+      grid-template-columns: 36px 1fr;
+      align-items: center;
+      gap: 14px;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      color: var(--text);
+      background: rgba(255, 255, 255, 0.045);
+      padding: 14px;
+      text-align: left;
+      cursor: pointer;
+      transition: border-color 180ms ease, background 180ms ease, transform 180ms ease, box-shadow 180ms ease;
+    }
+
+    .choice-btn:hover {
+      transform: translateY(-1px);
+      border-color: rgba(32, 164, 255, 0.52);
+      background: rgba(32, 164, 255, 0.09);
+    }
+
+    .choice-btn.selected {
+      border-color: var(--blue);
+      background: linear-gradient(135deg, rgba(32, 164, 255, 0.2), rgba(214, 31, 50, 0.11));
+      box-shadow: 0 0 0 1px rgba(32, 164, 255, 0.2), 0 12px 36px rgba(32, 164, 255, 0.1);
+    }
+
+    .letter {
+      width: 36px;
+      height: 36px;
+      display: grid;
+      place-items: center;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      color: var(--blue);
+      font-weight: 950;
+      background: rgba(0, 0, 0, 0.24);
+    }
+
+    .quiz-actions {
+      position: relative;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-top: 28px;
+    }
+
+    .ghost-btn {
+      border: 1px solid var(--line);
+      color: var(--text);
+      background: rgba(255, 255, 255, 0.045);
+      padding: 13px 16px;
+      cursor: pointer;
+      font-weight: 850;
+      transition: 180ms ease;
+    }
+
+    .ghost-btn:hover:not(:disabled) {
+      border-color: rgba(32, 164, 255, 0.48);
+      color: var(--blue);
+    }
+
+    .ghost-btn:disabled,
+    .primary-btn:disabled {
+      cursor: not-allowed;
+      opacity: 0.45;
+      transform: none;
+    }
+
+    .result-wrap {
+      padding-top: 18px;
+    }
+
+    .dossier {
+      animation: reveal 540ms ease both;
+    }
+
+    .dossier.glitch {
+      animation: reveal 540ms ease both, glitch 980ms steps(2, end) 1;
+    }
+
+    .dossier-head {
+      position: relative;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 190px;
+      gap: 20px;
+      align-items: start;
+      padding-bottom: 24px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .result-side {
+      display: grid;
+      gap: 12px;
+    }
+
+    .character-portrait {
+      width: 100%;
+      aspect-ratio: 1;
+      border: 1px solid rgba(32, 164, 255, 0.38);
+      background-image: url("assets/tbti-portraits.png");
+      background-size: 400% 400%;
+      background-position: var(--portrait-position, 0% 0%);
+      box-shadow: inset 0 0 38px rgba(0, 0, 0, 0.38), 0 18px 50px rgba(0, 0, 0, 0.36);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .character-portrait::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background:
+        linear-gradient(180deg, transparent 54%, rgba(5, 5, 7, 0.72)),
+        repeating-linear-gradient(to bottom, rgba(255, 255, 255, 0.04) 0 1px, transparent 1px 4px);
+      pointer-events: none;
+    }
+
+    .result-kicker {
+      color: var(--green);
+      font-size: 12px;
+      font-weight: 950;
+      letter-spacing: 1.8px;
+      text-transform: uppercase;
+    }
+
+    .result-name {
+      margin: 10px 0 0;
+      font-size: clamp(44px, 8vw, 84px);
+      line-height: 0.94;
+      letter-spacing: 0;
+      text-transform: uppercase;
+    }
+
+    .type-name {
+      margin: 14px 0 0;
+      color: var(--blue);
+      font-size: clamp(18px, 3vw, 28px);
+      font-weight: 900;
+    }
+
+    .match-score {
+      border: 1px solid rgba(230, 193, 90, 0.42);
+      color: var(--gold);
+      padding: 14px;
+      min-width: 138px;
+      text-align: center;
+      background: rgba(230, 193, 90, 0.06);
+      font-size: 13px;
+      font-weight: 950;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+    }
+
+    .match-score strong {
+      display: block;
+      color: var(--text);
+      font-size: 30px;
+      margin-top: 4px;
+    }
+
+    .warning-label {
+      position: relative;
+      margin-top: 22px;
+      display: inline-flex;
+      align-items: center;
+      border: 1px solid rgba(214, 31, 50, 0.48);
+      color: #ffd7dc;
+      background: rgba(214, 31, 50, 0.13);
+      padding: 10px 12px;
+      font-size: 13px;
+      font-weight: 850;
+      line-height: 1.4;
+    }
+
+    .analysis-grid {
+      position: relative;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+      margin-top: 24px;
+    }
+
+    .analysis-block,
+    .share-card {
+      border: 1px solid var(--line);
+      background: rgba(255, 255, 255, 0.04);
+      padding: 18px;
+    }
+
+    .analysis-block h3,
+    .share-card h3 {
+      margin: 0 0 10px;
+      color: var(--blue);
+      font-size: 13px;
+      font-weight: 950;
+      letter-spacing: 1.3px;
+      text-transform: uppercase;
+    }
+
+    .analysis-block p,
+    .share-card p {
+      margin: 0;
+      color: #dce3f0;
+      line-height: 1.58;
+      font-size: 15px;
+    }
+
+    .share-card {
+      position: relative;
+      margin-top: 14px;
+      background: linear-gradient(135deg, rgba(214, 31, 50, 0.11), rgba(32, 164, 255, 0.09));
+    }
+
+    .result-actions {
+      position: relative;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 22px;
+    }
+
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 26px;
+      transform: translateX(-50%) translateY(18px);
+      padding: 12px 16px;
+      background: rgba(8, 12, 18, 0.94);
+      border: 1px solid rgba(32, 164, 255, 0.42);
+      color: var(--text);
+      opacity: 0;
+      pointer-events: none;
+      transition: 220ms ease;
+      z-index: 20;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(18px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 0.55; transform: scale(0.9); }
+      50% { opacity: 1; transform: scale(1.25); }
+    }
+
+    @keyframes sweep {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    @keyframes cardSwitch {
+      0% { opacity: 0; transform: translateX(18px); filter: blur(3px); }
+      100% { opacity: 1; transform: translateX(0); filter: blur(0); }
+    }
+
+    @keyframes reveal {
+      from { opacity: 0; transform: translateY(20px) scale(0.985); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    @keyframes glitch {
+      0%, 100% { transform: translate(0); filter: none; }
+      18% { transform: translate(-3px, 1px); filter: hue-rotate(18deg); }
+      24% { transform: translate(3px, -1px); }
+      31% { transform: translate(-2px, 2px); }
+      39% { transform: translate(2px, 0); filter: contrast(1.2); }
+      47% { transform: translate(0); filter: none; }
+    }
+
+    @media (max-width: 820px) {
+      .topbar {
+        padding: 14px 16px;
+      }
+
+      .brand-chip span:last-child {
+        display: none;
+      }
+
+      .view {
+        padding-top: 86px;
+      }
+
+      .hero-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .portal-card {
+        min-height: auto;
+      }
+
+      .hero-actions,
+      .quiz-actions,
+      .result-actions {
+        align-items: stretch;
+      }
+
+      .primary-btn,
+      .ghost-btn {
+        width: 100%;
+      }
+
+      .analysis-grid,
+      .dossier-head {
+        grid-template-columns: 1fr;
+      }
+
+      .character-portrait {
+        max-width: 240px;
+        margin: 0 auto;
+      }
+
+      .match-score {
+        width: 100%;
+      }
+
+      .choice-btn {
+        grid-template-columns: 32px 1fr;
+        padding: 12px;
+      }
+
+      .letter {
+        width: 32px;
+        height: 32px;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *,
+      *::before,
+      *::after {
+        animation-duration: 0.001ms !important;
+        animation-iteration-count: 1 !important;
+        scroll-behavior: auto !important;
+        transition-duration: 0.001ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="app-shell">
+    <header class="topbar" aria-label="Site controls">
+      <div class="brand-chip" aria-label="TBTI leaked assessment">
+        <div class="brand-mark">T</div>
+        <span data-i18n="brandChip">Leaked Assessment</span>
+      </div>
+      <div class="lang-toggle" aria-label="Language toggle">
+        <button type="button" id="langEn" class="active">EN</button>
+        <button type="button" id="langZh">中文</button>
+      </div>
+    </header>
+
+    <section id="homeView" class="view home active" aria-labelledby="homeTitle">
+      <div class="hero-grid">
+        <div>
+          <div class="eyebrow"><span class="pulse-dot"></span><span data-i18n="eyebrow">Unauthorized Vought Portal</span></div>
+          <h1 id="homeTitle" class="glitch-text">TBTI</h1>
+          <div class="subtitle" data-i18n="subtitle">The Boys Type Indicator</div>
+          <p class="description" data-i18n="description">A classified personality test to reveal which The Boys character type lives inside you.</p>
+          <p class="playful" data-i18n="playful">Are you a chaotic leader, a reluctant hero, a silent weapon, or a corporate manipulator?</p>
+          <div class="hero-actions">
+            <button type="button" class="primary-btn" id="startBtn" data-i18n="start">Start Test</button>
+            <span class="microcopy" data-i18n="microcopy">30 questions · 5 minutes · Fan-made psychological dossier</span>
+          </div>
+        </div>
+        <aside class="portal-card" aria-label="Leaked Vought file preview">
+          <div class="file-top">
+            <span data-i18n="fileCode">Case File: TBTI-07</span>
+            <span class="stamp" data-i18n="classified">Classified</span>
+          </div>
+          <div class="cast-frame">
+            <img class="hero-cast" src="assets/tbti-portraits.png" alt="Cartoon ensemble of TBTI character archetypes" />
+          </div>
+          <p class="file-note" data-i18n="fileNote">Subject will be evaluated for control hunger, loyalty drift, moral strain, public image dependence, and resistance potential.</p>
+        </aside>
+      </div>
+    </section>
+
+    <section id="quizView" class="view quiz" aria-labelledby="questionText">
+      <div class="quiz-wrap">
+        <div class="progress-shell" aria-label="Quiz progress">
+          <div class="quiz-meta">
+            <span id="questionCounter">Question 1 / 30</span>
+            <span id="answeredCounter">0%</span>
+          </div>
+          <div class="progress-track"><div class="progress-bar" id="progressBar"></div></div>
+        </div>
+
+        <article class="question-card" id="questionCard">
+          <div class="section-label" data-i18n="assessment">Psychological Assessment</div>
+          <h2 class="question-title" id="questionText"></h2>
+          <div class="options" id="options"></div>
+          <div class="quiz-actions">
+            <button type="button" class="ghost-btn" id="backBtn" data-i18n="back">Back</button>
+            <button type="button" class="primary-btn" id="nextBtn" disabled data-i18n="next">Next</button>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section id="resultView" class="view result" aria-labelledby="resultTitle">
+      <div class="result-wrap">
+        <article class="dossier glitch" id="dossier">
+          <div class="dossier-head">
+            <div>
+              <div class="result-kicker" id="resultTitle" data-i18n="resultKicker">Your TBTI Type</div>
+              <h2 class="result-name" id="resultName"></h2>
+              <div class="type-name" id="resultType"></div>
+            </div>
+            <div class="result-side">
+              <div class="character-portrait" id="characterPortrait" role="img"></div>
+              <div class="match-score"><span data-i18n="match">Match</span><strong id="matchScore">0%</strong></div>
+            </div>
+          </div>
+          <div class="warning-label" id="warningLabel"></div>
+          <div class="analysis-grid" id="analysisGrid"></div>
+          <div class="share-card">
+            <h3 data-i18n="shareTitle">Share Card</h3>
+            <p id="shareText"></p>
+          </div>
+          <div class="result-actions">
+            <button type="button" class="primary-btn" id="restartBtn" data-i18n="restart">Restart Test</button>
+            <button type="button" class="ghost-btn" id="copyBtn" data-i18n="copy">Copy Result</button>
+          </div>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    const characters = {
+      homelander: {
+        portrait: "0% 0%",
+        name: { en: "Homelander", zh: "祖国人" },
+        type: { en: "The Dominant Image-Seeker", zh: "支配型形象追逐者" },
+        warning: { en: "Warning: high control tendency detected.", zh: "警告：检测到高控制欲倾向。" },
+        core: { en: "You move through the world like the room should already understand your importance. Recognition, control, and visible success matter because they make you feel secure.", zh: "你进入任何场合时，都希望局面自动围着你转。认可、掌控和外在成功很重要，因为它们让你感觉安全。" },
+        strengths: { en: "Commanding presence, decisiveness, stamina under pressure, and the ability to make people pay attention.", zh: "气场强、决断快、抗压能力高，并且很擅长让别人注意到你。" },
+        blind: { en: "You can confuse respect with obedience and vulnerability with weakness. The need to be admired may override your better judgment.", zh: "你可能会把尊重误认为服从，把脆弱误认为软弱。对被崇拜的渴望有时会压过判断力。" },
+        conflict: { en: "You escalate quickly when challenged and prefer to win publicly. Apologies are hardest when your image is on the line.", zh: "被挑战时你容易迅速升级冲突，并倾向于在众人面前赢。只要面子被牵扯，低头就会变得很难。" },
+        team: { en: "You become the symbolic leader, the face of the mission, and sometimes the pressure everyone else has to manage.", zh: "你会成为队伍的门面与象征性领袖，但也可能变成所有人都要小心处理的压力源。" },
+        want: { en: "To be loved without having to ask for it.", zh: "你真正想要的是：不用开口，也能被爱。" },
+        best: { en: "A-Train", zh: "火车头" },
+        worst: { en: "Starlight", zh: "星光" }
+      },
+      butcher: {
+        portrait: "33.333% 0%",
+        name: { en: "Billy Butcher", zh: "比利·布彻" },
+        type: { en: "The Vengeful Protector", zh: "复仇型守护者" },
+        warning: { en: "Warning: revenge may be wearing a hero costume.", zh: "警告：复仇可能正披着英雄外衣。" },
+        core: { en: "You are loyal, fierce, and built for hard choices. You protect your people with everything you have, even when your methods get messy.", zh: "你忠诚、狠、能做艰难选择。为了保护自己人，你会把所有筹码都压上，哪怕手段不太干净。" },
+        strengths: { en: "Courage, street-level strategy, emotional intensity, and a refusal to be intimidated by power.", zh: "勇气、实战策略、情绪强度，以及不向权力低头的狠劲。" },
+        blind: { en: "Pain can become your compass. When you are hurt, you may burn bridges you secretly still need.", zh: "痛苦可能会变成你的指南针。受伤时，你可能会烧掉那些其实还需要的桥。" },
+        conflict: { en: "You push straight at the threat, use pressure as a tool, and rarely wait for permission.", zh: "你会直接冲向威胁，把压迫感当工具，而且很少等别人批准。" },
+        team: { en: "You are the battering ram: dangerous, motivating, and best paired with someone who can pull you back.", zh: "你是队伍里的破门锤：危险、有号召力，最好身边有人能把你拉回来。" },
+        want: { en: "To finally stop losing the people you love.", zh: "你真正想要的是：别再失去重要的人。" },
+        best: { en: "Mother's Milk", zh: "母乳" },
+        worst: { en: "Homelander", zh: "祖国人" }
+      },
+      hughie: {
+        portrait: "66.666% 0%",
+        name: { en: "Hughie Campbell", zh: "休伊·坎贝尔" },
+        type: { en: "The Reluctant Idealist", zh: "被迫上场的理想主义者" },
+        warning: { en: "Warning: anxiety does not cancel courage.", zh: "警告：焦虑并不会抵消你的勇敢。" },
+        core: { en: "You feel everything, think twice, and still show up when it matters. Your bravery is not loud; it is the decision to keep caring.", zh: "你感受很多、想得很多，但关键时刻还是会出现。你的勇敢不张扬，而是选择继续在乎。" },
+        strengths: { en: "Empathy, loyalty, moral imagination, and the ability to humanize impossible situations.", zh: "共情力、忠诚、道德想象力，以及在绝境里仍能看见人的能力。" },
+        blind: { en: "You can overthink until someone else chooses for you. Approval from stronger personalities can pull you off center.", zh: "你可能会想太多，直到别人替你做决定。强势人物的认可也容易让你偏离自己的中心。" },
+        conflict: { en: "You try to de-escalate first, then surprise everyone with a brave move when a line is crossed.", zh: "你会先尝试降温，但一旦底线被踩，会突然做出让所有人意外的勇敢举动。" },
+        team: { en: "You are the conscience and connective tissue, reminding the group why the mission matters.", zh: "你是队伍的良心和连接点，提醒大家为什么这件事值得做。" },
+        want: { en: "To be brave without becoming cruel.", zh: "你真正想要的是：变勇敢，但不变残忍。" },
+        best: { en: "Starlight", zh: "星光" },
+        worst: { en: "Soldier Boy", zh: "士兵男孩" }
+      },
+      starlight: {
+        portrait: "100% 0%",
+        name: { en: "Starlight / Annie January", zh: "星光 / 安妮·詹纽瑞" },
+        type: { en: "The Principled Rebel", zh: "有原则的反叛者" },
+        warning: { en: "Warning: honesty levels may disrupt corporate messaging.", zh: "警告：诚实含量过高，可能破坏企业公关话术。" },
+        core: { en: "You believe power should answer to values. You can be warm and diplomatic, but you do not want peace at the cost of your integrity.", zh: "你相信力量必须接受价值观约束。你温和、会沟通，但不愿用自己的完整性换表面和平。" },
+        strengths: { en: "Integrity, emotional resilience, clarity, and the rare ability to stay sincere under pressure.", zh: "正直、情绪韧性、清醒，以及在高压下仍能保持真诚的能力。" },
+        blind: { en: "You may expect systems to respond to truth faster than they actually do. Disillusionment hits hard.", zh: "你可能会期待系统听见真相后立刻改变，但现实通常慢得多。幻灭会很痛。" },
+        conflict: { en: "You name the wrong thing plainly and hold your ground, even when the room wants you to smile.", zh: "你会直接说出哪里不对，并守住立场，即使整个房间都希望你继续微笑。" },
+        team: { en: "You are the moral signal: the person who keeps the group from becoming what it fights.", zh: "你是队伍的道德信号，阻止大家变成自己正在反抗的东西。" },
+        want: { en: "To be powerful without betraying yourself.", zh: "你真正想要的是：拥有力量，但不背叛自己。" },
+        best: { en: "Hughie Campbell", zh: "休伊·坎贝尔" },
+        worst: { en: "Homelander", zh: "祖国人" }
+      },
+      soldierBoy: {
+        portrait: "0% 33.333%",
+        name: { en: "Soldier Boy", zh: "士兵男孩" },
+        type: { en: "The Old-School Challenger", zh: "老派挑战者" },
+        warning: { en: "Warning: pride may be operating heavy machinery.", zh: "警告：自尊心正在驾驶重型机械。" },
+        core: { en: "You value toughness, reputation, and directness. You respect strength and prefer problems that can be met head-on.", zh: "你重视硬气、名声和直接。你尊重强者，也更喜欢能正面解决的问题。" },
+        strengths: { en: "Confidence, durability, blunt honesty, competitiveness, and the ability to act without dithering.", zh: "自信、耐扛、直白、竞争心强，并且不会在行动前犹豫太久。" },
+        blind: { en: "You may mistake emotional restraint for maturity. Pride can keep you from learning what has changed.", zh: "你可能会把情感压抑误认为成熟。骄傲会让你错过时代已经变化的事实。" },
+        conflict: { en: "You confront, challenge, and test. If someone wants subtlety, you probably call it cowardice.", zh: "你会对峙、挑战、试探。如果别人想委婉一点，你可能会觉得那是怂。" },
+        team: { en: "You are the heavy hitter who gives the team nerve, but your ego needs a firm container.", zh: "你是队伍的重火力和胆量来源，但你的自尊心需要有人设边界。" },
+        want: { en: "To be respected as legendary, not outdated.", zh: "你真正想要的是：被当作传奇，而不是被当作过时。" },
+        best: { en: "Queen Maeve", zh: "梅芙女王" },
+        worst: { en: "Hughie Campbell", zh: "休伊·坎贝尔" }
+      },
+      maeve: {
+        portrait: "33.333% 33.333%",
+        name: { en: "Queen Maeve", zh: "梅芙女王" },
+        type: { en: "The Guarded Realist", zh: "设防的现实主义者" },
+        warning: { en: "Warning: sarcasm may be shielding a functional heart.", zh: "警告：讽刺外壳下可能藏着仍在工作的心。" },
+        core: { en: "You see through performance and rarely buy the official story. Beneath the cynicism, you still care more than you admit.", zh: "你看得穿表演，也很少相信官方说法。犬儒外表下面，你其实比自己承认的更在乎。" },
+        strengths: { en: "Strength, realism, dry humor, emotional endurance, and compassion that survives disappointment.", zh: "强大、现实感、冷幽默、情绪耐力，以及经历失望后仍存在的善意。" },
+        blind: { en: "You can hide so well behind detachment that allies mistake you for absent.", zh: "你太擅长用疏离保护自己，以至于盟友可能以为你并不在场。" },
+        conflict: { en: "You stay cool, assess leverage, then strike where it counts. You do not waste energy on theater unless theater works.", zh: "你会保持冷静，判断筹码，然后打在最要害处。除非表演有用，否则你不浪费力气演戏。" },
+        team: { en: "You are the seasoned realist who knows what power costs and when a sacrifice is real.", zh: "你是队伍里见过代价的人，知道权力的成本，也知道什么牺牲是真的。" },
+        want: { en: "To care again without being punished for it.", zh: "你真正想要的是：重新在乎，但不再因此受伤。" },
+        best: { en: "Soldier Boy", zh: "士兵男孩" },
+        worst: { en: "The Deep", zh: "深海" }
+      },
+      aTrain: {
+        portrait: "66.666% 33.333%",
+        name: { en: "A-Train", zh: "火车头" },
+        type: { en: "The Status Sprinter", zh: "地位冲刺者" },
+        warning: { en: "Warning: speed is not the same as direction.", zh: "警告：跑得快不等于方向正确。" },
+        core: { en: "You are driven, competitive, and acutely aware of status. You want to prove you still matter, especially when the spotlight shifts.", zh: "你有冲劲、爱竞争，也很敏感地察觉地位变化。聚光灯一转移，你就更想证明自己仍然重要。" },
+        strengths: { en: "Ambition, adaptability, social awareness, performance energy, and survival instincts.", zh: "野心、适应力、社交嗅觉、表现力，以及强烈的生存本能。" },
+        blind: { en: "The chase for validation can make you compromise before you notice what you gave up.", zh: "对认可的追逐可能让你不知不觉妥协，直到发现自己已经让出太多。" },
+        conflict: { en: "You try to outrun the problem, spin the story, or make the move that preserves your standing.", zh: "你会试图跑过问题、包装叙事，或者选择最能保住地位的行动。" },
+        team: { en: "You bring momentum and visibility, but the team needs your honesty more than your image management.", zh: "你带来速度和曝光，但队伍更需要你的诚实，而不是形象管理。" },
+        want: { en: "To be valued when you are not winning.", zh: "你真正想要的是：即使没赢，也仍然被看见。" },
+        best: { en: "Homelander", zh: "祖国人" },
+        worst: { en: "Mother's Milk", zh: "母乳" }
+      },
+      deep: {
+        portrait: "100% 33.333%",
+        name: { en: "The Deep", zh: "深海" },
+        type: { en: "The Approval Chaser", zh: "认可追逐者" },
+        warning: { en: "Warning: please consult an inner compass before joining another brand campaign.", zh: "警告：加入下一次品牌活动前，请先咨询一下内心罗盘。" },
+        core: { en: "You want belonging and recognition, sometimes so badly that you absorb the room's values before checking your own.", zh: "你渴望归属和认可，有时太强烈，以至于还没确认自己的价值观，就先吸收了房间里的规则。" },
+        strengths: { en: "Sensitivity, social persistence, adaptability, and a real desire to be accepted.", zh: "敏感、社交韧性、适应能力，以及真心想被接纳的愿望。" },
+        blind: { en: "You can let louder people define who you are. Image repair is not the same as growth.", zh: "你可能会让声音更大的人定义自己。修复形象并不等于真正成长。" },
+        conflict: { en: "You avoid direct accountability, seek reassurance, and may follow whoever offers a script.", zh: "你会回避直接负责，寻找安慰，也可能跟随任何给你剧本的人。" },
+        team: { en: "You are the emotional weather vane, useful when grounded, risky when desperate to please.", zh: "你像队伍里的情绪风向标。稳定时有用，急着讨好时就有风险。" },
+        want: { en: "To be accepted without performing a version of yourself.", zh: "你真正想要的是：不用扮演，也能被接纳。" },
+        best: { en: "A-Train", zh: "火车头" },
+        worst: { en: "Queen Maeve", zh: "梅芙女王" }
+      },
+      kimiko: {
+        portrait: "0% 66.666%",
+        name: { en: "Kimiko", zh: "喜美子" },
+        type: { en: "The Silent Protector", zh: "沉默守护者" },
+        warning: { en: "Warning: quiet does not mean harmless.", zh: "警告：沉默不代表无害。" },
+        core: { en: "You are private, loyal, and emotionally deep. You show love through protection, presence, and action more than speeches.", zh: "你私密、忠诚、情感很深。你表达爱不靠长篇大论，而靠保护、陪伴和行动。" },
+        strengths: { en: "Focus, loyalty, patience, fierce protection, and the ability to read what others miss.", zh: "专注、忠诚、耐心、强烈保护欲，以及读懂别人忽略之处的能力。" },
+        blind: { en: "You may carry pain alone for too long and let others underestimate your inner life.", zh: "你可能会独自背负痛苦太久，也让别人低估了你的内心世界。" },
+        conflict: { en: "You observe first, then act decisively. Once your people are threatened, hesitation disappears.", zh: "你会先观察，再果断行动。一旦自己人受到威胁，犹豫就会消失。" },
+        team: { en: "You are the protector in the shadows: steady, watchful, and devastatingly committed.", zh: "你是阴影里的守护者：稳定、警觉，并且投入得惊人。" },
+        want: { en: "To be understood without having to translate your whole heart.", zh: "你真正想要的是：不必翻译整颗心，也能被理解。" },
+        best: { en: "Frenchie", zh: "法兰奇" },
+        worst: { en: "Victoria Neuman", zh: "维多利亚·纽曼" }
+      },
+      frenchie: {
+        portrait: "33.333% 66.666%",
+        name: { en: "Frenchie", zh: "法兰奇" },
+        type: { en: "The Chaotic Romantic", zh: "混乱浪漫主义者" },
+        warning: { en: "Warning: brilliant plan may contain emotional shrapnel.", zh: "警告：天才计划里可能混有情绪弹片。" },
+        core: { en: "You are inventive, tender, messy, and loyal in ways that do not fit a manual. You feel your history, but you keep making beauty from wreckage.", zh: "你有创意、温柔、混乱，并以不按说明书的方式忠诚。过去仍在你身上作响，但你总能从废墟里做出漂亮东西。" },
+        strengths: { en: "Creativity, emotional honesty, improvisation, devotion, and unconventional problem solving.", zh: "创造力、情感诚实、临场发挥、深情，以及非常规解法。" },
+        blind: { en: "Guilt can pull you into chaos you already escaped. You may romanticize damage as destiny.", zh: "愧疚会把你拉回已经逃出的混乱。你也可能把伤害浪漫化成命运。" },
+        conflict: { en: "You improvise, charm, panic a little, then produce an oddly brilliant solution.", zh: "你会即兴、用魅力周旋、稍微慌一下，然后拿出一个诡异但有效的方案。" },
+        team: { en: "You are the heart-shaped wildcard: unpredictable, useful, and deeply attached.", zh: "你是队伍里心形的变量：不可预测、很有用，也非常重情。" },
+        want: { en: "To be forgiven without becoming someone boring.", zh: "你真正想要的是：被原谅，但不要变成无趣的人。" },
+        best: { en: "Kimiko", zh: "喜美子" },
+        worst: { en: "Soldier Boy", zh: "士兵男孩" }
+      },
+      mm: {
+        portrait: "66.666% 66.666%",
+        name: { en: "Mother's Milk", zh: "母乳" },
+        type: { en: "The Moral Stabilizer", zh: "道德稳定器" },
+        warning: { en: "Warning: responsibility levels may exceed recommended limits.", zh: "警告：责任感浓度可能超过建议剂量。" },
+        core: { en: "You need things to make sense: ethically, practically, and structurally. You protect people by building order where others bring chaos.", zh: "你需要事情在道德、现实和结构上都说得通。别人制造混乱时，你用秩序保护人。" },
+        strengths: { en: "Reliability, planning, justice, discipline, and the courage to be the adult in the room.", zh: "可靠、会规划、重正义、有纪律，并且有勇气当房间里的成年人。" },
+        blind: { en: "You may carry everyone's stability until resentment builds. Control can become your stress language.", zh: "你可能会把所有人的稳定都扛在身上，直到怨气累积。控制感可能会变成你的压力语言。" },
+        conflict: { en: "You gather facts, set boundaries, and push for a solution that does not destroy the team.", zh: "你会收集事实、设定边界，并推动一个不会毁掉队伍的解决方案。" },
+        team: { en: "You are the anchor: the one who remembers the plan, the stakes, and the people at home.", zh: "你是队伍的锚：记得计划、记得代价，也记得家里的人。" },
+        want: { en: "To keep everyone safe without losing yourself.", zh: "你真正想要的是：保护所有人，同时不丢掉自己。" },
+        best: { en: "Billy Butcher", zh: "比利·布彻" },
+        worst: { en: "A-Train", zh: "火车头" }
+      },
+      noir: {
+        portrait: "100% 66.666%",
+        name: { en: "Black Noir", zh: "玄色" },
+        type: { en: "The Silent Executor", zh: "沉默执行者" },
+        warning: { en: "Warning: unreadable does not mean uncomplicated.", zh: "警告：读不懂不代表不复杂。" },
+        core: { en: "You are focused, private, and hard to distract. You prefer clarity of mission over emotional broadcasting.", zh: "你专注、私密、不容易被干扰。比起情绪外放，你更喜欢任务清晰。" },
+        strengths: { en: "Discipline, precision, patience, loyalty to the task, and the ability to operate without applause.", zh: "纪律、精确、耐心、对任务忠诚，以及不需要掌声也能行动的能力。" },
+        blind: { en: "Silence can hide pain, disagreement, or needs until nobody knows how to reach you.", zh: "沉默可能把痛苦、不同意见和需求都藏起来，直到没人知道如何靠近你。" },
+        conflict: { en: "You detach, focus, and execute. Drama is noise unless it changes the mission.", zh: "你会抽离、聚焦、执行。除非影响任务，否则戏剧化情绪只是噪音。" },
+        team: { en: "You are the specialist: reliable in crisis, mysterious in meetings, and easiest to trust with precision work.", zh: "你是专家型角色：危机中可靠，会议上神秘，最适合被托付精密任务。" },
+        want: { en: "To be safe inside a role that makes sense.", zh: "你真正想要的是：待在一个说得通的角色里，感到安全。" },
+        best: { en: "Victoria Neuman", zh: "维多利亚·纽曼" },
+        worst: { en: "Frenchie", zh: "法兰奇" }
+      },
+      neuman: {
+        portrait: "33.333% 100%",
+        name: { en: "Victoria Neuman", zh: "维多利亚·纽曼" },
+        type: { en: "The Strategic Operator", zh: "战略操盘手" },
+        warning: { en: "Warning: calm exterior may conceal three contingency plans.", zh: "警告：冷静外表下可能藏着三套备用方案。" },
+        core: { en: "You are composed, ambitious, and politically intelligent. You understand that power often moves through timing, information, and restraint.", zh: "你冷静、有野心、政治嗅觉强。你明白权力常常通过时机、信息和克制来运作。" },
+        strengths: { en: "Strategy, patience, controlled communication, long-range thinking, and the ability to survive complex rooms.", zh: "策略、耐心、控场式沟通、长期思维，以及在复杂场合生存的能力。" },
+        blind: { en: "Secrecy can isolate you. When every relationship becomes leverage, trust has nowhere to live.", zh: "保密会让你孤立。当每段关系都变成筹码，信任就没有地方住了。" },
+        conflict: { en: "You stay composed, gather leverage, and choose the moment when one move changes the whole board.", zh: "你会保持冷静，收集筹码，并等待一个能改变整盘棋的时机。" },
+        team: { en: "You are the operator behind the glass: efficient, unreadable, and several steps ahead.", zh: "你是玻璃后面的操盘者：高效、难读，并且总是提前几步。" },
+        want: { en: "To control the future before it can control you.", zh: "你真正想要的是：先控制未来，免得未来控制你。" },
+        best: { en: "Black Noir", zh: "玄色" },
+        worst: { en: "Kimiko", zh: "喜美子" }
+      }
+    };
+
+    const translations = {
+      en: {
+        brandChip: "Leaked Assessment",
+        eyebrow: "Unauthorized Vought Portal",
+        subtitle: "The Boys Type Indicator",
+        description: "A classified personality test to reveal which The Boys character type lives inside you.",
+        playful: "Are you a chaotic leader, a reluctant hero, a silent weapon, or a corporate manipulator?",
+        start: "Start Test",
+        microcopy: "30 questions · 5 minutes · Fan-made psychological dossier",
+        fileCode: "Case File: TBTI-07",
+        classified: "Classified",
+        fileNote: "Subject will be evaluated for control hunger, loyalty drift, moral strain, public image dependence, and resistance potential.",
+        assessment: "Psychological Assessment",
+        back: "Back",
+        next: "Next",
+        finish: "Reveal Result",
+        resultKicker: "Your TBTI Type",
+        match: "Match",
+        restart: "Restart Test",
+        copy: "Copy Result",
+        copied: "Result copied to clipboard.",
+        copyFail: "Copy unavailable. Your result is ready on screen.",
+        shareTitle: "Share Card",
+        question: "Question",
+        of: "of",
+        answered: "complete",
+        sections: {
+          core: "Core Personality",
+          strengths: "Strengths",
+          blind: "Blind Spots",
+          conflict: "How You Handle Conflict",
+          team: "Your Role in a Team",
+          want: "What You Secretly Want",
+          matchups: "Best Match / Worst Match"
+        },
+        sharePrefix: "My TBTI result is"
+      },
+      zh: {
+        brandChip: "泄露测评系统",
+        eyebrow: "未授权沃特入口",
+        subtitle: "黑袍人格指标",
+        description: "一份机密人格测试，揭示你体内住着哪一种《黑袍纠察队》角色类型。",
+        playful: "你是混乱型领袖、被迫英雄、沉默武器，还是公司操盘手？",
+        start: "开始测试",
+        microcopy: "30题 · 约5分钟 · 粉丝自制心理档案",
+        fileCode: "档案编号：TBTI-07",
+        classified: "机密",
+        fileNote: "系统将评估你的控制欲、忠诚漂移、道德压力、公众形象依赖与反抗潜能。",
+        assessment: "心理评估",
+        back: "上一题",
+        next: "下一题",
+        finish: "查看结果",
+        resultKicker: "你的 TBTI 类型",
+        match: "匹配度",
+        restart: "重新测试",
+        copy: "复制结果",
+        copied: "结果已复制。",
+        copyFail: "暂时无法复制，结果已显示在页面上。",
+        shareTitle: "分享卡片",
+        question: "第",
+        of: "题 / 共",
+        answered: "已完成",
+        sections: {
+          core: "核心人格",
+          strengths: "优势",
+          blind: "盲点",
+          conflict: "你的冲突处理方式",
+          team: "你在团队中的角色",
+          want: "你真正想要的东西",
+          matchups: "最佳搭档 / 最难相处"
+        },
+        sharePrefix: "我的 TBTI 结果是"
+      }
+    };
+
+    const questions = [
+      {
+        q: { en: "When a group is in crisis, what do you usually do?", zh: "团队陷入危机时，你通常会怎么做？" },
+        a: [
+          { text: { en: "Take control immediately, even if others disagree.", zh: "立刻接管局面，哪怕有人不同意。" }, scores: { homelander: 3, soldierBoy: 2, butcher: 1 } },
+          { text: { en: "Make a practical plan and protect the people closest to me.", zh: "制定实际计划，优先保护身边的人。" }, scores: { mm: 3, butcher: 2, maeve: 1 } },
+          { text: { en: "Keep everyone calm and push for the morally right move.", zh: "先稳住大家，再推动正确的选择。" }, scores: { starlight: 3, hughie: 2, mm: 1 } },
+          { text: { en: "Stay quiet, observe, and act only when necessary.", zh: "保持沉默观察，只在必要时行动。" }, scores: { kimiko: 3, noir: 2, neuman: 1 } }
+        ]
+      },
+      {
+        q: { en: "What motivates you most when the pressure is high?", zh: "压力很大时，最能驱动你的是什么？" },
+        a: [
+          { text: { en: "Winning and proving I am the strongest person in the room.", zh: "赢，并证明我是现场最强的人。" }, scores: { homelander: 3, soldierBoy: 2, aTrain: 1 } },
+          { text: { en: "Protecting someone specific, even if the cost is ugly.", zh: "保护某个重要的人，即使代价很难看。" }, scores: { butcher: 3, kimiko: 2, hughie: 1 } },
+          { text: { en: "Doing what I can still live with tomorrow.", zh: "做一件明天还能面对自己的事。" }, scores: { starlight: 3, mm: 2, maeve: 1 } },
+          { text: { en: "Choosing the move that keeps my options open.", zh: "选择能保留最多后手的行动。" }, scores: { neuman: 3, noir: 1, deep: 1 } }
+        ]
+      },
+      {
+        q: { en: "How do you react when someone publicly challenges you?", zh: "有人当众挑战你时，你会怎么反应？" },
+        a: [
+          { text: { en: "Shut it down fast so nobody mistakes kindness for weakness.", zh: "迅速压下去，免得别人把客气当软弱。" }, scores: { homelander: 3, soldierBoy: 2 } },
+          { text: { en: "Answer sharply, then focus on the real problem.", zh: "先怼回去，再处理真正的问题。" }, scores: { butcher: 2, maeve: 2, mm: 1 } },
+          { text: { en: "Try to stay honest without humiliating them.", zh: "尽量诚实回应，但不羞辱对方。" }, scores: { starlight: 2, hughie: 2 } },
+          { text: { en: "Smile, remember it, and respond later when it matters.", zh: "笑一下，记下来，等关键时刻再回应。" }, scores: { neuman: 3, noir: 2, aTrain: 1 } }
+        ]
+      },
+      {
+        q: { en: "Your relationship with rules is closest to:", zh: "你和规则的关系更接近哪一种？" },
+        a: [
+          { text: { en: "Rules are useful when they keep people under control.", zh: "规则有用，前提是它能管住人。" }, scores: { homelander: 2, neuman: 2 } },
+          { text: { en: "Rules are optional when the people in charge are corrupt.", zh: "掌权者腐败时，规则就只是参考。" }, scores: { butcher: 3, frenchie: 1, maeve: 1 } },
+          { text: { en: "Rules should protect people, not protect institutions.", zh: "规则应该保护人，而不是保护机构。" }, scores: { starlight: 3, mm: 2, hughie: 1 } },
+          { text: { en: "Give me a clear mission and I will follow it.", zh: "给我明确任务，我会执行。" }, scores: { noir: 3, kimiko: 2 } }
+        ]
+      },
+      {
+        q: { en: "When you feel insecure, you are most likely to:", zh: "不安时，你最可能会：" },
+        a: [
+          { text: { en: "Perform confidence until people believe it.", zh: "表演自信，直到别人相信。" }, scores: { homelander: 2, aTrain: 2, deep: 1 } },
+          { text: { en: "Get sharper, harsher, and harder to reach.", zh: "变得更尖锐、更冷、更难靠近。" }, scores: { butcher: 2, maeve: 2, soldierBoy: 1 } },
+          { text: { en: "Overthink, then ask someone I trust for grounding.", zh: "想很多，然后找信任的人帮我落地。" }, scores: { hughie: 3, frenchie: 1, starlight: 1 } },
+          { text: { en: "Withdraw and handle it privately.", zh: "退回自己的空间，私下处理。" }, scores: { kimiko: 2, noir: 2, neuman: 1 } }
+        ]
+      },
+      {
+        q: { en: "Which kind of power feels most natural to you?", zh: "哪种力量对你来说最自然？" },
+        a: [
+          { text: { en: "Presence: people listen because I dominate the room.", zh: "气场：我一出现，别人就会听。" }, scores: { homelander: 3, soldierBoy: 2 } },
+          { text: { en: "Leverage: I know what matters and when to use it.", zh: "筹码：我知道什么有用，也知道何时使用。" }, scores: { neuman: 3, maeve: 1, butcher: 1 } },
+          { text: { en: "Trust: people follow because they believe my intentions.", zh: "信任：别人跟随我是因为相信我的动机。" }, scores: { starlight: 2, mm: 2, hughie: 1 } },
+          { text: { en: "Skill: I do the thing others cannot do.", zh: "能力：我能完成别人做不到的事。" }, scores: { noir: 2, kimiko: 2, frenchie: 1 } }
+        ]
+      },
+      {
+        q: { en: "A friend makes a dangerous mistake. You:", zh: "朋友犯了一个危险错误。你会：" },
+        a: [
+          { text: { en: "Tell them exactly how badly they messed up.", zh: "直接告诉他们错得有多离谱。" }, scores: { butcher: 2, soldierBoy: 2, mm: 1 } },
+          { text: { en: "Protect them first, process the emotions later.", zh: "先保护他们，情绪以后再处理。" }, scores: { kimiko: 3, maeve: 1, hughie: 1 } },
+          { text: { en: "Help them take responsibility without losing hope.", zh: "帮他们承担责任，但不让他们彻底绝望。" }, scores: { starlight: 2, hughie: 2, frenchie: 1 } },
+          { text: { en: "Calculate whether the mistake can be contained.", zh: "先判断这个错误还能不能被控制。" }, scores: { neuman: 3, noir: 1, aTrain: 1 } }
+        ]
+      },
+      {
+        q: { en: "What is your default leadership style?", zh: "你的默认领导风格是？" },
+        a: [
+          { text: { en: "Commanding: I set the tone and expect momentum.", zh: "命令型：我定调，大家跟上。" }, scores: { homelander: 3, soldierBoy: 2, butcher: 1 } },
+          { text: { en: "Protective: I organize people around safety and duty.", zh: "保护型：围绕安全和责任组织大家。" }, scores: { mm: 3, kimiko: 1, starlight: 1 } },
+          { text: { en: "Collaborative: I want people to choose the right thing together.", zh: "协作型：希望大家一起选择正确的事。" }, scores: { starlight: 2, hughie: 2, frenchie: 1 } },
+          { text: { en: "Strategic: I prefer influence over obvious authority.", zh: "战略型：比起明面权威，我更喜欢影响力。" }, scores: { neuman: 3, maeve: 1, noir: 1 } }
+        ]
+      },
+      {
+        q: { en: "How comfortable are you with being admired?", zh: "你对被崇拜这件事有多舒服？" },
+        a: [
+          { text: { en: "Very. Admiration is proof that I am winning.", zh: "非常舒服。崇拜就是我赢了的证明。" }, scores: { homelander: 3, aTrain: 2 } },
+          { text: { en: "I like respect, but worship makes people weird.", zh: "我喜欢尊重，但崇拜会让人变怪。" }, scores: { soldierBoy: 2, maeve: 2, mm: 1 } },
+          { text: { en: "It makes me nervous unless it feels earned.", zh: "除非真的配得上，否则我会紧张。" }, scores: { hughie: 2, starlight: 2, deep: 1 } },
+          { text: { en: "I would rather be effective than admired.", zh: "比起被崇拜，我更想有效完成事情。" }, scores: { noir: 3, kimiko: 2, neuman: 1 } }
+        ]
+      },
+      {
+        q: { en: "When plans fall apart, your instinct is to:", zh: "计划崩掉时，你的本能是：" },
+        a: [
+          { text: { en: "Force the situation back under control.", zh: "强行把局面拉回掌控。" }, scores: { homelander: 2, mm: 2, neuman: 1 } },
+          { text: { en: "Improvise aggressively and use whatever is nearby.", zh: "猛烈即兴，身边有什么用什么。" }, scores: { butcher: 2, frenchie: 3 } },
+          { text: { en: "Check who is hurt, then choose the next right step.", zh: "先看谁受伤，再选下一步正确的事。" }, scores: { starlight: 2, hughie: 2, kimiko: 1 } },
+          { text: { en: "Detach emotionally and execute the fallback.", zh: "情绪抽离，执行备用方案。" }, scores: { noir: 3, neuman: 2 } }
+        ]
+      },
+      {
+        q: { en: "Which compliment would secretly mean the most?", zh: "哪句夸奖会最戳中你？" },
+        a: [
+          { text: { en: "You were unstoppable.", zh: "你势不可挡。" }, scores: { homelander: 2, soldierBoy: 2, aTrain: 1 } },
+          { text: { en: "You kept us alive.", zh: "是你让我们活下来了。" }, scores: { butcher: 2, kimiko: 2, mm: 1 } },
+          { text: { en: "You made the right choice when it was hard.", zh: "最难的时候，你还是选了对的事。" }, scores: { starlight: 3, hughie: 2 } },
+          { text: { en: "Nobody saw your move coming.", zh: "没人预判到你的那一步。" }, scores: { neuman: 2, frenchie: 2, noir: 1 } }
+        ]
+      },
+      {
+        q: { en: "Your biggest social weakness is probably:", zh: "你最大的社交弱点可能是：" },
+        a: [
+          { text: { en: "Needing people to see me a certain way.", zh: "太需要别人用某种方式看待我。" }, scores: { homelander: 2, aTrain: 2, deep: 2 } },
+          { text: { en: "Pushing people away before they can disappoint me.", zh: "在别人让我失望前，先把人推开。" }, scores: { butcher: 2, maeve: 2, kimiko: 1 } },
+          { text: { en: "Taking on guilt that is not fully mine.", zh: "承担不完全属于自己的愧疚。" }, scores: { hughie: 2, frenchie: 2, starlight: 1 } },
+          { text: { en: "Keeping too much hidden for too long.", zh: "把太多东西藏太久。" }, scores: { neuman: 2, noir: 2, mm: 1 } }
+        ]
+      },
+      {
+        q: { en: "What role do you take in a tense conversation?", zh: "紧张对话中，你通常扮演什么角色？" },
+        a: [
+          { text: { en: "The pressure: I make people answer.", zh: "施压者：我要别人给出答案。" }, scores: { homelander: 2, butcher: 2, soldierBoy: 1 } },
+          { text: { en: "The translator: I help people understand each other.", zh: "翻译者：帮大家听懂彼此。" }, scores: { hughie: 2, frenchie: 2, starlight: 1 } },
+          { text: { en: "The boundary: I keep things from going off the rails.", zh: "边界者：防止局面失控。" }, scores: { mm: 3, maeve: 1 } },
+          { text: { en: "The observer: I track what nobody is saying.", zh: "观察者：我盯着大家没说出口的东西。" }, scores: { neuman: 2, noir: 2, kimiko: 1 } }
+        ]
+      },
+      {
+        q: { en: "A powerful institution offers you a platform. You:", zh: "一个强大机构给你平台。你会：" },
+        a: [
+          { text: { en: "Use it. Visibility is power.", zh: "用。曝光就是力量。" }, scores: { homelander: 2, aTrain: 2, deep: 1 } },
+          { text: { en: "Distrust it, but exploit it if it helps my mission.", zh: "不信任，但如果有利于任务就利用它。" }, scores: { butcher: 2, neuman: 2, maeve: 1 } },
+          { text: { en: "Accept only if I can speak honestly.", zh: "只有能说真话，我才接受。" }, scores: { starlight: 3, hughie: 1 } },
+          { text: { en: "Stay behind the scenes and avoid the spotlight.", zh: "留在幕后，避开聚光灯。" }, scores: { noir: 2, kimiko: 2, frenchie: 1 } }
+        ]
+      },
+      {
+        q: { en: "Your risk tolerance is best described as:", zh: "你的冒险倾向更像：" },
+        a: [
+          { text: { en: "High, especially if the reward proves my strength.", zh: "高，尤其当回报能证明我的强大。" }, scores: { soldierBoy: 2, homelander: 2, aTrain: 1 } },
+          { text: { en: "High when someone I love is in danger.", zh: "当重要的人有危险时，非常高。" }, scores: { butcher: 2, kimiko: 2, hughie: 1 } },
+          { text: { en: "Moderate. I need the risk to mean something.", zh: "中等。风险必须有意义。" }, scores: { starlight: 2, mm: 2, maeve: 1 } },
+          { text: { en: "Calculated. I want multiple exits.", zh: "计算型。我需要多个退路。" }, scores: { neuman: 3, noir: 1, deep: 1 } }
+        ]
+      },
+      {
+        q: { en: "How do you handle guilt?", zh: "你如何处理愧疚？" },
+        a: [
+          { text: { en: "Deny it until it turns into anger.", zh: "先否认，直到它变成愤怒。" }, scores: { homelander: 2, soldierBoy: 2, butcher: 1 } },
+          { text: { en: "Carry it and try to make it useful.", zh: "背着它，并努力让它变得有用。" }, scores: { frenchie: 3, hughie: 2, mm: 1 } },
+          { text: { en: "Face it, apologize, and change the behavior.", zh: "面对它，道歉，然后改变行为。" }, scores: { starlight: 3, maeve: 1 } },
+          { text: { en: "Compartmentalize it so the mission continues.", zh: "把它分隔起来，让任务继续。" }, scores: { neuman: 2, noir: 2, kimiko: 1 } }
+        ]
+      },
+      {
+        q: { en: "What makes you lose respect for someone fastest?", zh: "什么最容易让你迅速失去对一个人的尊重？" },
+        a: [
+          { text: { en: "Weakness disguised as virtue.", zh: "把软弱包装成美德。" }, scores: { soldierBoy: 3, homelander: 1 } },
+          { text: { en: "Betraying their own people.", zh: "背叛自己人。" }, scores: { butcher: 3, kimiko: 2, mm: 1 } },
+          { text: { en: "Lying to protect a corrupt system.", zh: "为了保护腐败系统而撒谎。" }, scores: { starlight: 3, hughie: 1, maeve: 1 } },
+          { text: { en: "Making emotional moves with no strategy.", zh: "没策略地情绪化行动。" }, scores: { neuman: 3, noir: 1 } }
+        ]
+      },
+      {
+        q: { en: "You are most protective of:", zh: "你最想保护的是：" },
+        a: [
+          { text: { en: "My status, because losing it means losing safety.", zh: "我的地位，因为失去地位就等于失去安全。" }, scores: { homelander: 2, aTrain: 2, deep: 2 } },
+          { text: { en: "My people, even from themselves.", zh: "我的人，哪怕是保护他们免受自己伤害。" }, scores: { butcher: 2, mm: 2, kimiko: 2 } },
+          { text: { en: "My integrity and the truth.", zh: "我的完整性和真相。" }, scores: { starlight: 3, hughie: 1, maeve: 1 } },
+          { text: { en: "My privacy and long-term position.", zh: "我的隐私和长期位置。" }, scores: { neuman: 2, noir: 2 } }
+        ]
+      },
+      {
+        q: { en: "Your communication style under stress is:", zh: "压力下你的沟通风格是：" },
+        a: [
+          { text: { en: "Intense, direct, and hard to interrupt.", zh: "强烈、直接，很难被打断。" }, scores: { homelander: 2, butcher: 2, soldierBoy: 1 } },
+          { text: { en: "Careful, anxious, but sincere.", zh: "谨慎、紧张，但真诚。" }, scores: { hughie: 3, starlight: 1 } },
+          { text: { en: "Dry, guarded, and selectively honest.", zh: "冷幽默、有防备，选择性诚实。" }, scores: { maeve: 3, mm: 1 } },
+          { text: { en: "Minimal. I let actions or timing speak.", zh: "极简。让行动或时机替我说话。" }, scores: { noir: 2, kimiko: 2, neuman: 1 } }
+        ]
+      },
+      {
+        q: { en: "What kind of teammate frustrates you most?", zh: "哪种队友最让你烦？" },
+        a: [
+          { text: { en: "Someone who questions every order.", zh: "每个命令都要质疑的人。" }, scores: { homelander: 3, soldierBoy: 1 } },
+          { text: { en: "Someone who refuses to get their hands dirty.", zh: "永远不肯弄脏手的人。" }, scores: { butcher: 3, maeve: 1 } },
+          { text: { en: "Someone who forgets the human cost.", zh: "忘记人命代价的人。" }, scores: { starlight: 2, hughie: 2, mm: 1 } },
+          { text: { en: "Someone who talks too much and reveals too much.", zh: "话太多、暴露太多的人。" }, scores: { neuman: 2, noir: 2, kimiko: 1 } }
+        ]
+      },
+      {
+        q: { en: "If you could be known for one thing, it would be:", zh: "如果只能因为一件事被记住，你希望是：" },
+        a: [
+          { text: { en: "Being iconic.", zh: "成为标志性人物。" }, scores: { homelander: 2, aTrain: 2, soldierBoy: 1 } },
+          { text: { en: "Taking down something rotten.", zh: "摧毁某个腐烂的东西。" }, scores: { butcher: 3, starlight: 1 } },
+          { text: { en: "Saving people without losing my soul.", zh: "救人，同时不丢掉灵魂。" }, scores: { starlight: 2, hughie: 2, mm: 1 } },
+          { text: { en: "Solving what everyone else thought was impossible.", zh: "解决所有人都以为不可能的事。" }, scores: { frenchie: 2, neuman: 2, noir: 1 } }
+        ]
+      },
+      {
+        q: { en: "How do you usually make big decisions?", zh: "你通常如何做重大决定？" },
+        a: [
+          { text: { en: "I trust my gut and move fast.", zh: "相信直觉，快速行动。" }, scores: { butcher: 2, soldierBoy: 2, homelander: 1 } },
+          { text: { en: "I weigh the impact on people I care about.", zh: "衡量对我在乎的人有什么影响。" }, scores: { hughie: 2, kimiko: 2, starlight: 1 } },
+          { text: { en: "I build a plan and check the consequences.", zh: "先做计划，再检查后果。" }, scores: { mm: 3, neuman: 1 } },
+          { text: { en: "I wait until the useful pattern appears.", zh: "等有用的模式浮现再行动。" }, scores: { neuman: 2, noir: 2, maeve: 1 } }
+        ]
+      },
+      {
+        q: { en: "What is your relationship with fame?", zh: "你和名声的关系是：" },
+        a: [
+          { text: { en: "I want it, and I want to control it.", zh: "我想要，而且想控制它。" }, scores: { homelander: 3, aTrain: 1 } },
+          { text: { en: "It is useful but usually poisonous.", zh: "它有用，但通常有毒。" }, scores: { maeve: 2, butcher: 1, neuman: 1 } },
+          { text: { en: "I would rather be honest than marketable.", zh: "我宁可诚实，也不要好卖。" }, scores: { starlight: 3, hughie: 1 } },
+          { text: { en: "I want acceptance more than fame.", zh: "比起出名，我更想被接纳。" }, scores: { deep: 3, frenchie: 1, aTrain: 1 } }
+        ]
+      },
+      {
+        q: { en: "When someone needs comfort, you are most likely to:", zh: "有人需要安慰时，你最可能：" },
+        a: [
+          { text: { en: "Offer solutions and tell them to stay strong.", zh: "给解决方案，并告诉对方撑住。" }, scores: { mm: 2, soldierBoy: 1, butcher: 1 } },
+          { text: { en: "Sit with them and let them feel what they feel.", zh: "陪着他们，让他们真实感受自己的情绪。" }, scores: { hughie: 2, kimiko: 2, frenchie: 1 } },
+          { text: { en: "Encourage them to tell the truth, even gently.", zh: "鼓励他们说真话，哪怕用温柔的方式。" }, scores: { starlight: 3, maeve: 1 } },
+          { text: { en: "Feel awkward but try to say the correct thing.", zh: "有点尴尬，但努力说正确的话。" }, scores: { deep: 2, aTrain: 1, noir: 1 } }
+        ]
+      },
+      {
+        q: { en: "What scares you most?", zh: "你最害怕什么？" },
+        a: [
+          { text: { en: "Being powerless or ignored.", zh: "无力，或者被忽视。" }, scores: { homelander: 2, aTrain: 2, deep: 1 } },
+          { text: { en: "Failing to protect someone.", zh: "没能保护某个人。" }, scores: { butcher: 2, kimiko: 2, mm: 2 } },
+          { text: { en: "Becoming the thing I hate.", zh: "变成自己讨厌的东西。" }, scores: { starlight: 2, hughie: 2, maeve: 1 } },
+          { text: { en: "Losing control of the story before I am ready.", zh: "在我准备好前，失去对局势叙事的控制。" }, scores: { neuman: 3, noir: 1 } }
+        ]
+      },
+      {
+        q: { en: "A secret could protect your mission but hurt a friend. You:", zh: "一个秘密能保护任务，但会伤害朋友。你会：" },
+        a: [
+          { text: { en: "Keep it if the mission is bigger than their feelings.", zh: "如果任务更重要，我会保密。" }, scores: { neuman: 3, noir: 2, homelander: 1 } },
+          { text: { en: "Tell them enough to keep them safe.", zh: "告诉他们足够多的信息，至少保证安全。" }, scores: { mm: 2, kimiko: 2, butcher: 1 } },
+          { text: { en: "Tell the truth, because trust is part of the mission.", zh: "说真话，因为信任本来就是任务的一部分。" }, scores: { starlight: 3, hughie: 2 } },
+          { text: { en: "Delay, panic internally, then confess messily.", zh: "拖一下，内心慌乱，然后有点狼狈地坦白。" }, scores: { frenchie: 2, deep: 2, hughie: 1 } }
+        ]
+      },
+      {
+        q: { en: "How do you respond to authority?", zh: "你如何面对权威？" },
+        a: [
+          { text: { en: "I want to be the authority.", zh: "我想成为权威本身。" }, scores: { homelander: 3, soldierBoy: 1, neuman: 1 } },
+          { text: { en: "I challenge it until it proves it deserves respect.", zh: "我会挑战它，直到它证明自己值得尊重。" }, scores: { butcher: 2, starlight: 2, maeve: 1 } },
+          { text: { en: "I cooperate if it is responsible and fair.", zh: "如果它负责且公平，我会合作。" }, scores: { mm: 2, hughie: 2 } },
+          { text: { en: "I navigate it carefully and use its blind spots.", zh: "我会谨慎周旋，并利用它的盲区。" }, scores: { neuman: 3, frenchie: 1, noir: 1 } }
+        ]
+      },
+      {
+        q: { en: "In a team, your energy is usually:", zh: "在团队里，你的能量通常是：" },
+        a: [
+          { text: { en: "Dominant and visible.", zh: "强势且醒目。" }, scores: { homelander: 2, soldierBoy: 2, aTrain: 1 } },
+          { text: { en: "Protective and intense.", zh: "保护欲强，情绪浓度高。" }, scores: { butcher: 2, kimiko: 2, mm: 1 } },
+          { text: { en: "Grounding and conscience-driven.", zh: "稳定，并受良心驱动。" }, scores: { starlight: 2, hughie: 2, mm: 1 } },
+          { text: { en: "Odd, quiet, or strategically hard to read.", zh: "古怪、安静，或策略性难以读懂。" }, scores: { frenchie: 2, noir: 2, neuman: 1 } }
+        ]
+      },
+      {
+        q: { en: "Which failure pattern feels most familiar?", zh: "哪种失败模式最熟悉？" },
+        a: [
+          { text: { en: "I demand loyalty but struggle to offer safety.", zh: "我要求忠诚，却不一定能提供安全感。" }, scores: { homelander: 3, soldierBoy: 1 } },
+          { text: { en: "I protect people so hard I hurt them.", zh: "我保护得太狠，反而伤到他们。" }, scores: { butcher: 3, mm: 1, kimiko: 1 } },
+          { text: { en: "I hesitate because I care about every consequence.", zh: "因为太在乎每个后果，所以犹豫。" }, scores: { hughie: 3, starlight: 1 } },
+          { text: { en: "I manipulate distance until nobody knows the real me.", zh: "我把距离经营成策略，直到没人认识真正的我。" }, scores: { neuman: 2, noir: 2, maeve: 1 } }
+        ]
+      },
+      {
+        q: { en: "What would your classified file probably underline?", zh: "你的机密档案最可能划重点的是：" },
+        a: [
+          { text: { en: "Control need, approval hunger, high dominance.", zh: "控制需求、认可饥饿、高支配性。" }, scores: { homelander: 3, aTrain: 1, deep: 1 } },
+          { text: { en: "Protective aggression, loyalty fixation, revenge risk.", zh: "保护性攻击、忠诚执念、复仇风险。" }, scores: { butcher: 3, kimiko: 1, soldierBoy: 1 } },
+          { text: { en: "Moral resilience, empathy, reluctant courage.", zh: "道德韧性、共情、被迫但真实的勇敢。" }, scores: { starlight: 2, hughie: 2, mm: 1 } },
+          { text: { en: "Strategic secrecy, emotional containment, precision.", zh: "战略性保密、情绪封存、精确执行。" }, scores: { neuman: 2, noir: 2, maeve: 1 } }
+        ]
+      }
+    ];
+
+    let lang = "en";
+    let current = 0;
+    let answers = Array(questions.length).fill(null);
+
+    const views = {
+      home: document.getElementById("homeView"),
+      quiz: document.getElementById("quizView"),
+      result: document.getElementById("resultView")
+    };
+
+    const els = {
+      langEn: document.getElementById("langEn"),
+      langZh: document.getElementById("langZh"),
+      startBtn: document.getElementById("startBtn"),
+      questionCard: document.getElementById("questionCard"),
+      questionText: document.getElementById("questionText"),
+      options: document.getElementById("options"),
+      backBtn: document.getElementById("backBtn"),
+      nextBtn: document.getElementById("nextBtn"),
+      questionCounter: document.getElementById("questionCounter"),
+      answeredCounter: document.getElementById("answeredCounter"),
+      progressBar: document.getElementById("progressBar"),
+      resultName: document.getElementById("resultName"),
+      resultType: document.getElementById("resultType"),
+      characterPortrait: document.getElementById("characterPortrait"),
+      matchScore: document.getElementById("matchScore"),
+      warningLabel: document.getElementById("warningLabel"),
+      analysisGrid: document.getElementById("analysisGrid"),
+      shareText: document.getElementById("shareText"),
+      restartBtn: document.getElementById("restartBtn"),
+      copyBtn: document.getElementById("copyBtn"),
+      dossier: document.getElementById("dossier"),
+      toast: document.getElementById("toast")
+    };
+
+    function t(key) {
+      return key.split(".").reduce((obj, part) => obj && obj[part], translations[lang]) || key;
+    }
+
+    function showView(name) {
+      Object.values(views).forEach(view => view.classList.remove("active"));
+      views[name].classList.add("active");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function applyLanguage() {
+      document.documentElement.lang = lang === "zh" ? "zh-CN" : "en";
+      document.querySelectorAll("[data-i18n]").forEach(node => {
+        node.textContent = t(node.dataset.i18n);
+      });
+      els.langEn.classList.toggle("active", lang === "en");
+      els.langZh.classList.toggle("active", lang === "zh");
+      renderQuestion(false);
+      if (views.result.classList.contains("active")) {
+        renderResult();
+      }
+    }
+
+    function renderQuestion(animate = true) {
+      const item = questions[current];
+      if (!item) return;
+
+      if (animate) {
+        els.questionCard.classList.remove("switching");
+        void els.questionCard.offsetWidth;
+        els.questionCard.classList.add("switching");
+      }
+
+      const answeredCount = answers.filter(answer => answer !== null).length;
+      const progress = Math.round((answeredCount / questions.length) * 100);
+      els.progressBar.style.width = `${progress}%`;
+      els.answeredCounter.textContent = `${progress}% ${t("answered")}`;
+      els.questionCounter.textContent = lang === "zh"
+        ? `${t("question")}${current + 1}${t("of")}${questions.length}题`
+        : `${t("question")} ${current + 1} ${t("of")} ${questions.length}`;
+
+      els.questionText.textContent = item.q[lang];
+      els.options.innerHTML = "";
+
+      item.a.forEach((option, index) => {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = `choice-btn${answers[current] === index ? " selected" : ""}`;
+        button.innerHTML = `<span class="letter">${String.fromCharCode(65 + index)}</span><span>${option.text[lang]}</span>`;
+        button.addEventListener("click", () => {
+          answers[current] = index;
+          renderQuestion(false);
+        });
+        els.options.appendChild(button);
+      });
+
+      els.backBtn.disabled = current === 0;
+      els.nextBtn.disabled = answers[current] === null;
+      els.nextBtn.textContent = current === questions.length - 1 ? t("finish") : t("next");
+    }
+
+    function calculateResult() {
+      const scores = Object.fromEntries(Object.keys(characters).map(key => [key, 0]));
+      answers.forEach((answerIndex, qIndex) => {
+        if (answerIndex === null) return;
+        const optionScores = questions[qIndex].a[answerIndex].scores;
+        Object.entries(optionScores).forEach(([key, value]) => {
+          scores[key] += value;
+        });
+      });
+
+      const sorted = Object.entries(scores).sort((a, b) => b[1] - a[1]);
+      const [winnerKey, winnerScore] = sorted[0];
+      const totalAwarded = answers.reduce((sum, answerIndex, qIndex) => {
+        if (answerIndex === null) return sum;
+        return sum + Object.values(questions[qIndex].a[answerIndex].scores).reduce((a, b) => a + b, 0);
+      }, 0);
+      const match = Math.max(62, Math.min(98, Math.round((winnerScore / Math.max(1, totalAwarded)) * 360)));
+      return { key: winnerKey, score: winnerScore, match, scores };
+    }
+
+    function renderResult() {
+      const result = calculateResult();
+      const character = characters[result.key];
+      els.resultName.textContent = character.name[lang];
+      els.resultType.textContent = character.type[lang];
+      els.characterPortrait.style.setProperty("--portrait-position", character.portrait);
+      els.characterPortrait.setAttribute("aria-label", character.name[lang]);
+      els.matchScore.textContent = `${result.match}%`;
+      els.warningLabel.textContent = character.warning[lang];
+
+      const sections = [
+        ["core", character.core[lang]],
+        ["strengths", character.strengths[lang]],
+        ["blind", character.blind[lang]],
+        ["conflict", character.conflict[lang]],
+        ["team", character.team[lang]],
+        ["want", character.want[lang]],
+        ["matchups", lang === "zh"
+          ? `最佳搭档：${character.best.zh}。最难相处：${character.worst.zh}。`
+          : `Best match: ${character.best.en}. Worst match: ${character.worst.en}.`
+        ]
+      ];
+
+      els.analysisGrid.innerHTML = sections.map(([key, value]) => `
+        <section class="analysis-block">
+          <h3>${t(`sections.${key}`)}</h3>
+          <p>${value}</p>
+        </section>
+      `).join("");
+
+      els.shareText.textContent = `${t("sharePrefix")} ${character.name[lang]} - ${character.type[lang]}. ${character.warning[lang]}`;
+    }
+
+    function revealResult() {
+      renderResult();
+      showView("result");
+      els.dossier.classList.remove("glitch");
+      void els.dossier.offsetWidth;
+      els.dossier.classList.add("glitch");
+    }
+
+    function showToast(message) {
+      els.toast.textContent = message;
+      els.toast.classList.add("show");
+      setTimeout(() => els.toast.classList.remove("show"), 2200);
+    }
+
+    els.startBtn.addEventListener("click", () => {
+      current = 0;
+      renderQuestion();
+      showView("quiz");
+    });
+
+    els.backBtn.addEventListener("click", () => {
+      if (current > 0) {
+        current -= 1;
+        renderQuestion();
+      }
+    });
+
+    els.nextBtn.addEventListener("click", () => {
+      if (answers[current] === null) return;
+      if (current === questions.length - 1) {
+        revealResult();
+      } else {
+        current += 1;
+        renderQuestion();
+      }
+    });
+
+    els.restartBtn.addEventListener("click", () => {
+      answers = Array(questions.length).fill(null);
+      current = 0;
+      renderQuestion();
+      showView("home");
+    });
+
+    els.copyBtn.addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText(els.shareText.textContent);
+        showToast(t("copied"));
+      } catch (error) {
+        showToast(t("copyFail"));
+      }
+    });
+
+    els.langEn.addEventListener("click", () => {
+      lang = "en";
+      applyLanguage();
+    });
+
+    els.langZh.addEventListener("click", () => {
+      lang = "zh";
+      applyLanguage();
+    });
+
+    document.addEventListener("keydown", event => {
+      if (!views.quiz.classList.contains("active")) return;
+      const numeric = Number(event.key);
+      if (numeric >= 1 && numeric <= 4) {
+        answers[current] = numeric - 1;
+        renderQuestion(false);
+      }
+      if (event.key === "Enter" && answers[current] !== null) {
+        els.nextBtn.click();
+      }
+    });
+
+    applyLanguage();
+  </script>
+</body>
+</html>
